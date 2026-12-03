@@ -119,7 +119,8 @@ Default values:
     render = {
       indent = 1,
       max_value_lines = 100
-    }
+    },
+    restore_layout = true
   }
 <
 Parameters~
@@ -263,6 +264,8 @@ Fields~
 than window size
 {force_buffers} `(boolean)` Prevents other buffers being loaded into
 nvim-dap-ui windows
+{restore_layout} `(boolean)` Restore layout sizes when windows are resized
+indirectly, e.g. by resizing an adjacent window (requires Neovim 0.9+)
 {layouts} `(dapui.Config.layout[])` Layouts to display elements within.
 Layouts are opened in the order defined
 {floating} `(dapui.Config.floating)` Floating window specific options

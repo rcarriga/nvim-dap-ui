@@ -35,6 +35,16 @@ function M.create_render_loop(render)
   end
 end
 
+--- Run the callback, keeping the command line height unchanged.
+---@param cb fun()
+function M.keep_cmdheight(cb)
+  local cmd_height = vim.o.cmdheight
+
+  cb()
+
+  vim.o.cmdheight = cmd_height
+end
+
 function M.get_current_expr()
   if nio.fn.mode() == "v" then
     local start = nio.fn.getpos("v")

@@ -12,6 +12,8 @@ local dapui = {}
 --- than window size
 ---@field force_buffers boolean Prevents other buffers being loaded into
 --- nvim-dap-ui windows
+---@field restore_layout boolean Restore layout sizes when windows are resized
+--- indirectly, e.g. by resizing an adjacent window (requires Neovim 0.9+)
 ---@field layouts dapui.Config.layout[] Layouts to display elements within.
 --- Layouts are opened in the order defined
 ---@field floating dapui.Config.floating Floating window specific options
@@ -93,6 +95,7 @@ local default_config = {
   element_mappings = {},
   expand_lines = vim.fn.has("nvim-0.7") == 1,
   force_buffers = true,
+  restore_layout = vim.fn.has("nvim-0.9") == 1,
   layouts = {
     {
       -- You can change the order of elements in the sidebar

@@ -231,21 +231,13 @@ function dapui.update_render(update)
   end)
 end
 
-local function keep_cmdheight(cb)
-  local cmd_height = vim.o.cmdheight
-
-  cb()
-
-  vim.o.cmdheight = cmd_height
-end
-
 ---@class dapui.CloseArgs
 ---@field layout? number Index of layout in config
 
 --- Close one or all of the window layouts
 ---@param args? dapui.CloseArgs
 function dapui.close(args)
-  keep_cmdheight(function()
+  util.keep_cmdheight(function()
     args = args or {}
     if type(args) == "number" then
       args = { layout = args }
@@ -285,7 +277,7 @@ end
 --- Open one or all of the window layouts
 ---@param args? dapui.OpenArgs
 function dapui.open(args)
-  keep_cmdheight(function()
+  util.keep_cmdheight(function()
     args = args or {}
     if type(args) == "number" then
       args = { layout = args }
@@ -335,7 +327,7 @@ end
 --- Toggle one or all of the window layouts.
 ---@param args? dapui.ToggleArgs
 function dapui.toggle(args)
-  keep_cmdheight(function()
+  util.keep_cmdheight(function()
     args = args or {}
     if type(args) == "number" then
       args = { layout = args }

@@ -101,15 +101,61 @@ function M.setup(element_buffers)
     end
     M.layouts[i] = M.area_layout(layout.size, layout.position, layout.elements, buffers)
   end
-  if config.force_buffers then
-    local group = api.nvim_create_augroup("DapuiWindowsSetup", {})
-    api.nvim_create_autocmd({ "BufWinEnter", "BufWinLeave" }, {
-      callback = function()
-        force_buffers(false)
-      end,
-      group = group,
-    })
+  if config.force_buffers or (config.restore_layout and vim.fn.has("nvim-0.9") == 1) then
+    local group = api.nvim_create_augroup("DapuiWindowsSetup", { clear = true })
+    if config.force_buffers then
+      api.nvim_create_autocmd({ "BufWinEnter", "BufWinLeave" }, {
+        callback = function()
+          force_buffers(false)
+        end,
+        group = group,
+      })
+    end
+    if config.restore_layout and vim.fn.has("nvim-0.9") == 1 then
+      api.nvim_create_autocmd("WinResized", {
+        callback = function()
+          M._on_win_resized(vim.v.event.windows or {})
+        end,
+        group = group,
+      })
+    end
   end
+end
+
+local restoring = false
+
+--- Restore layout sizes after a window resize, recording deliberate ones.
+---@param changed_wins integer[] IDs of the windows that were resized
+---@nodoc
+function M._on_win_resized(changed_wins)
+  if restoring then
+    return
+  end
+  local matched = false
+  local direct = false
+  local cur_win = api.nvim_get_current_win()
+  for _, layout in ipairs(M.layouts) do
+    for _, win in ipairs(layout.opened_wins) do
+      if vim.tbl_contains(changed_wins, win) then
+        matched = true
+        direct = direct or win == cur_win
+      end
+    end
+  end
+  if not matched then
+    return
+  end
+  restoring = true
+  util.keep_cmdheight(function()
+    for _, layout in ipairs(M.layouts) do
+      if direct then
+        layout:update_sizes()
+      else
+        layout:resize({})
+      end
+    end
+  end)
+  restoring = false
 end
 
 function M.register_element(name, elem)
