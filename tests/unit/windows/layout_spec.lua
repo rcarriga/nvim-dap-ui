@@ -82,4 +82,13 @@ describe("checking window layout", function()
       assert.equal(heights[win_config.id], api.nvim_win_get_height(win))
     end
   end)
+
+  it("resize does not error when a window is closed", function()
+    api.nvim_win_close(layout.opened_wins[1], true)
+    local ok = pcall(function()
+      layout:resize({})
+    end)
+    assert.True(ok)
+    assert.equal(10, api.nvim_win_get_width(layout.opened_wins[2]))
+  end)
 end)

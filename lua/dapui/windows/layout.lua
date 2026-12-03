@@ -103,7 +103,16 @@ function WindowLayout:resize(opts)
     end
   end
 
-  self.set_area_size(self.opened_wins[1], self.area_state.size)
+  local area_win
+  for _, win in ipairs(self.opened_wins) do
+    if api.nvim_win_is_valid(win) then
+      area_win = win
+      break
+    end
+  end
+  if area_win then
+    self.set_area_size(area_win, self.area_state.size)
+  end
   local total_size = self:_total_size()
   for i, win_state in pairs(self.win_states) do
     local win_size = opts.reset and win_state.init_size or win_state.size or 1
@@ -111,7 +120,10 @@ function WindowLayout:resize(opts)
     if win_size == 0 then
       win_size = 1
     end
-    self.set_win_size(self.opened_wins[i], win_size)
+    local win = self.opened_wins[i]
+    if win and api.nvim_win_is_valid(win) then
+      self.set_win_size(win, win_size)
+    end
   end
 end
 
