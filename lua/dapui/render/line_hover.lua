@@ -54,12 +54,12 @@ function M.show()
   orig_line = orig_line - 1
 
   local line_content = vim.fn.getline("."):sub(orig_col + 1)
-  local content_width = vim.str_utfindex(line_content)
+  local content_width = vim.fn.strchars(line_content)
 
   if vim.fn.screencol() + content_width > vim.opt.columns:get() then
     orig_col = 0
     line_content = vim.fn.getline(".")
-    content_width = vim.str_utfindex(line_content)
+    content_width = vim.fn.strchars(line_content)
   end
 
   if
